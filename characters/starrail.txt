@@ -1,0 +1,96 @@
+# Character Bias Sorter - Character List
+# Add one character name per line.
+# Blank lines and lines starting with # are ignored.
+# Drop matching images in the images/ folder (e.g., Firefly.png, Kafka.jpg).
+
+Acheron
+Aeon ★ Aha
+Aglaea
+Anaxa
+Archer
+Argenti
+Arlan
+Ashveil
+Asta
+Aventurine
+Aventurine • Waveflair
+Bailu
+Black Swan
+Blade
+Boothill
+Bronya
+Castorice
+Caelus
+Cerydra
+Cipher
+Clara
+Cyrene
+Dan Heng
+Dan Heng • Imbibitor Lunae
+Dan Heng • Permansor Terrae
+Dr. Ratio
+Evanescia
+Evernight
+Feixiao
+Firefly
+Fu Xuan
+Fugue
+Gallagher
+Gepard
+Gilgamesh
+Guinaifen
+Hanya
+Herta
+Himeko
+Himeko • Nova
+Hook
+Huohuo
+Hyacine
+Hysilens
+Jade
+Jiaoqiu
+Jing Yuan
+Jingliu
+Kafka
+Lingsha
+Luka
+Luocha
+Lynx
+March 7th (Preservation)
+March 7th (The Hunt)
+Misha
+Mortenax Blade
+Moze
+Mydei
+Natasha
+Pearl
+Pela
+Phainon
+Qingque
+Rappa
+Rin Tohsaka
+Robin
+Robin • Summeretto
+Ruan Mei
+Saber
+Sampo
+Seele
+Serval
+Silver Wolf
+Silver Wolf LV.999
+Sparkle
+Sparxie
+Stelle
+Sunday
+Sushang
+The Dahlia
+The Herta
+Tingyun
+Topaz & Numby
+Tribbie
+Welt
+Xueyi
+Yanqing
+Yao Guang
+Yukong
+Yunli

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character Bias Sorter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>Character Bias Sorter</h1>
+          <p class="subtitle">Pairwise Merge-Sort Ranking · Zero Dependencies</p>
+        </div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions">
+        <div class="mode-switcher" role="tablist" aria-label="Game Mode">
+          <button
+            type="button"
+            class="btn btn-sm mode-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-mode="starrail"
+            id="tab-starrail"
+          >
+            Honkai: Star Rail
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm mode-tab"
+            role="tab"
+            aria-selected="false"
+            data-mode="genshin"
+            id="tab-genshin"
+          >
+            Genshin Impact
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- SETUP VIEW -->
+      <section id="setup-view" class="view">
+        <div class="setup-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow" id="source-badge">STARRAIL.TXT</span>
+                <h2 id="roster-title">Ready to Sort</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reload" title="Re-read character list and images">
+                ↻ Reload
+              </button>
+            </div>
+
+            <p class="muted" id="roster-summary">Loading characters...</p>
+
+            <div class="cta-row">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-start">
+                Start Sorting
+              </button>
+            </div>
+
+            <div class="roster-preview-wrap">
+              <div class="roster-preview-header">
+                <span>Character Roster</span>
+                <span class="muted" id="image-match-count"></span>
+              </div>
+              <div class="roster-grid" id="roster-preview"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Filter Options</span>
+                <h2>Exclude SP</h2>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm toggle-btn"
+                id="btn-exclude-sp"
+                aria-pressed="false"
+              >
+                Off
+              </button>
+            </div>
+            <p class="muted">
+              Hide alternate / SP versions of the same character (e.g. <code>•</code> forms, <code>(...)</code> paths, <code>The Herta</code>, <code>LV.999</code>) so each character appears only once.
+            </p>
+
+            <div class="sp-status-box" id="sp-status-box">
+              <div class="sp-status-row">
+                <span class="sp-status-label">Detected SP / Duplicates</span>
+                <span class="sp-count-pill" id="sp-detected-count">0</span>
+              </div>
+              <div class="sp-excluded-list" id="sp-excluded-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SORTING VIEW -->
+      <section id="sort-view" class="view" hidden>
+        <div class="progress-panel">
+          <div class="progress-meta">
+            <span class="matchup-pill" id="matchup-counter">Matchup #1</span>
+            <span class="progress-percent" id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="arena">
+          <button type="button" class="fighter-card" id="card-left" aria-label="Choose Left Character">
+            <div class="card-key-hint">← Left</div>
+            <div class="portrait-frame" id="portrait-left"></div>
+            <div class="fighter-info">
+              <div class="fighter-name" id="name-left"></div>
+              <div class="fighter-tied" id="tied-left" hidden></div>
+            </div>
+          </button>
+
+          <div class="vs-divider" aria-hidden="true">
+            <span>VS</span>
+          </div>
+
+          <button type="button" class="fighter-card" id="card-right" aria-label="Choose Right Character">
+            <div class="card-key-hint">Right →</div>
+            <div class="portrait-frame" id="portrait-right"></div>
+            <div class="fighter-info">
+              <div class="fighter-name" id="name-right"></div>
+              <div class="fighter-tied" id="tied-right" hidden></div>
+            </div>
+          </button>
+        </div>
+
+        <div class="sort-controls">
+          <button type="button" class="btn btn-secondary btn-tie" id="btn-tie">
+            <span>Tie / Equally Liked</span>
+            <kbd>↓</kbd>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-undo" disabled>
+            <span>Undo</span>
+            <kbd>Z</kbd>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-restart-sort">
+            Restart
+          </button>
+        </div>
+
+        <p class="shortcut-legend">
+          Shortcuts: <kbd>←</kbd> Pick Left · <kbd>↓</kbd> Tie · <kbd>→</kbd> Pick Right · <kbd>Z</kbd> Undo
+        </p>
+      </section>
+
+      <!-- RESULTS VIEW -->
+      <section id="results-view" class="view" hidden>
+        <div class="results-header panel">
+          <div>
+            <span class="eyebrow">Final Ranking</span>
+            <h2>Your Character Tier Results</h2>
+            <p class="muted" id="results-summary"></p>
+          </div>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">
+              Copy Text Ranking
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-restart-results">
+              Restart
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-back-setup">
+              Change List
+            </button>
+          </div>
+        </div>
+
+        <div class="podium" id="podium"></div>
+
+        <div class="panel ranked-panel" id="ranked-panel" hidden>
+          <h3 class="ranked-heading">Full Rankings</h3>
+          <ol class="ranked-list" id="ranked-list"></ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
