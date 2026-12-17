@@ -19,15 +19,15 @@
   };
 
   const state = {
-    game: "starrail",
     defaultCharacters: [],
-    imageMap: {},
     activeCharacters: [],
     excludedSpCharacters: [],
     excludeSp: false,
     sort: null,
     results: [],
   };
+
+  const preloadedUrls = new Set();
 
   // DOM references
   const views = {
@@ -37,8 +37,6 @@
   };
 
   const els = {
-    tabStarRail: document.getElementById("tab-starrail"),
-    tabGenshin: document.getElementById("tab-genshin"),
     sourceBadge: document.getElementById("source-badge"),
     rosterTitle: document.getElementById("roster-title"),
     rosterSummary: document.getElementById("roster-summary"),
@@ -89,6 +87,7 @@
   }
 
   function showView(name) {
+    document.body.dataset.view = name;
     for (const [key, section] of Object.entries(views)) {
       section.hidden = key !== name;
     }
@@ -114,7 +113,7 @@
     return `linear-gradient(135deg, ${c1}, ${c2})`;
   }
 
-  function createPortraitElement(character, compact = false) {
+  function createPortraitElement(character, compact = false, useShard = true) {
     const wrapper = document.createElement("div");
 
     const renderInitials = () => {
@@ -131,6 +130,10 @@
       img.src = character.imageUrl;
       img.alt = character.name;
       img.loading = "lazy";
+      img.decoding = "async";
+      if (!compact && useShard && character.imageUrl.includes("/Eidolon/")) {
+        img.classList.add("eidolon-shard");
+      }
       img.addEventListener("error", renderInitials, { once: true });
       wrapper.appendChild(img);
     } else {
@@ -204,46 +207,26 @@
   }
 
   async function fetchDefaultCharacters() {
-    document.body.dataset.game = state.game;
+    document.body.dataset.game = "starrail";
     try {
-      const res = await fetch(`/api/characters?mode=${encodeURIComponent(state.game)}`, {
+      const res = await fetch("/api/characters", {
         cache: "no-store",
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      state.imageMap = data.imageMap || {};
       state.defaultCharacters = data.characters || [];
       applyActiveFilter();
       renderSetup();
     } catch (err) {
       els.rosterSummary.textContent = "Could not load characters from server.";
-      showToast(`Failed to load ${state.game}.txt`);
+      showToast("Failed to load characters/starrail.txt");
     }
-  }
-
-  function switchGameMode(nextGame) {
-    if (nextGame === state.game) return;
-    state.game = nextGame;
-    state.sort = null;
-    state.results = [];
-    state.excludeSp = false;
-
-    const isStarRail = nextGame === "starrail";
-    els.tabStarRail.classList.toggle("is-active", isStarRail);
-    els.tabStarRail.setAttribute("aria-selected", String(isStarRail));
-    els.tabGenshin.classList.toggle("is-active", !isStarRail);
-    els.tabGenshin.setAttribute("aria-selected", String(!isStarRail));
-
-    showView("setup");
-    fetchDefaultCharacters().then(() => {
-      showToast(isStarRail ? "Switched to Honkai: Star Rail" : "Switched to Genshin Impact");
-    });
   }
 
   function renderSetup() {
     const chars = state.activeCharacters;
     const matchedImages = chars.filter((c) => Boolean(c.imageUrl)).length;
-    const fileLabel = `${state.game.toUpperCase()}.TXT`;
+    const fileLabel = "STARRAIL.TXT";
 
     els.sourceBadge.textContent = state.excludeSp
       ? `${fileLabel} · SP Excluded`
@@ -482,10 +465,103 @@
     renderMatchup();
   }
 
+  function createFallbackImg(url, onError) {
+    const img = document.createElement("img");
+    img.decoding = "async";
+    img.src = url;
+    img.addEventListener("error", () => onError(img), { once: true });
+    return img;
+  }
+
+  function preloadUrl(url) {
+    if (!url || preloadedUrls.has(url)) return;
+    preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function preloadCharacterMatchupAssets(character) {
+    if (!character) return;
+    preloadUrl(character.lightconeUrl);
+    const eidolons = character.eidolons;
+    if (eidolons) {
+      preloadUrl(eidolons.e6);
+      preloadUrl(eidolons.e3);
+      preloadUrl(eidolons.e4);
+    }
+  }
+
+  function preloadUpcomingMatchups(sortState) {
+    if (!sortState || !sortState.activeMerge) return;
+    const m = sortState.activeMerge;
+    const upcoming = [];
+
+    for (let i = 1; i <= 2; i++) {
+      if (m.leftIdx + i < m.left.length && m.left[m.leftIdx + i][0]) {
+        upcoming.push(m.left[m.leftIdx + i][0]);
+      }
+      if (m.rightIdx + i < m.right.length && m.right[m.rightIdx + i][0]) {
+        upcoming.push(m.right[m.rightIdx + i][0]);
+      }
+    }
+
+    if (sortState.currentPassRuns.length >= 2) {
+      const nextLeft = sortState.currentPassRuns[0];
+      const nextRight = sortState.currentPassRuns[1];
+      if (nextLeft && nextLeft[0] && nextLeft[0][0]) upcoming.push(nextLeft[0][0]);
+      if (nextRight && nextRight[0] && nextRight[0][0]) upcoming.push(nextRight[0][0]);
+    }
+
+    for (const char of upcoming) {
+      preloadCharacterMatchupAssets(char);
+    }
+  }
+
+  function createStarRailMatchupStage(character) {
+    const stage = document.createElement("div");
+    stage.className = "hsr-matchup-stage";
+
+    const lcStage = document.createElement("div");
+    lcStage.className = "lc-stage";
+
+    const renderLcFallback = () => {
+      lcStage.innerHTML = "";
+      const fallback = document.createElement("div");
+      fallback.className = "lc-fallback";
+      fallback.style.background = getGradientForName(character.name);
+      fallback.textContent = getInitials(character.name);
+      lcStage.appendChild(fallback);
+    };
+
+    if (character.lightconeUrl) {
+      const lcImg = createFallbackImg(character.lightconeUrl, renderLcFallback);
+      lcImg.className = "lc-artwork";
+      lcImg.alt = `${character.name} Light Cone`;
+      lcStage.appendChild(lcImg);
+    } else {
+      renderLcFallback();
+    }
+    stage.appendChild(lcStage);
+
+    const eidolons = character.eidolons || {};
+    for (const key of ["e6", "e3", "e4"]) {
+      const shardUrl = eidolons[key];
+      if (!shardUrl) continue;
+      const shardImg = createFallbackImg(shardUrl, (el) => el.remove());
+      shardImg.className = `eidolon-shard shard-${key}`;
+      shardImg.alt = "";
+      shardImg.setAttribute("aria-hidden", "true");
+      stage.appendChild(shardImg);
+    }
+
+    return stage;
+  }
+
   function renderFighterCard(group, portraitEl, nameEl, tiedEl) {
     const lead = group[0];
     portraitEl.innerHTML = "";
-    portraitEl.appendChild(createPortraitElement(lead, false));
+    portraitEl.appendChild(createStarRailMatchupStage(lead));
     nameEl.textContent = lead.name;
 
     if (group.length > 1) {
@@ -514,6 +590,7 @@
 
     renderFighterCard(leftGroup, els.portraitLeft, els.nameLeft, els.tiedLeft);
     renderFighterCard(rightGroup, els.portraitRight, els.nameRight, els.tiedRight);
+    preloadUpcomingMatchups(s);
   }
 
   // --- Results ---
@@ -574,7 +651,7 @@
       els.rankedPanel.hidden = false;
       for (const entry of rest) {
         const li = document.createElement("li");
-        li.className = "rank-card";
+        li.className = "ranked-row";
 
         const num = document.createElement("span");
         num.className = "ranked-num";
@@ -583,11 +660,11 @@
 
         const avatarWrap = document.createElement("div");
         avatarWrap.className = "ranked-avatar";
-        avatarWrap.appendChild(createPortraitElement(entry.character, false));
+        avatarWrap.appendChild(createPortraitElement(entry.character, false, false));
         li.appendChild(avatarWrap);
 
-        const name = document.createElement("div");
-        name.className = "rank-name";
+        const name = document.createElement("span");
+        name.className = "ranked-row-name";
         name.textContent = entry.character.name;
         li.appendChild(name);
 
@@ -626,11 +703,8 @@
 
   // --- Event Listeners ---
 
-  els.tabStarRail.addEventListener("click", () => switchGameMode("starrail"));
-  els.tabGenshin.addEventListener("click", () => switchGameMode("genshin"));
-
   els.btnReload.addEventListener("click", () => {
-    fetchDefaultCharacters().then(() => showToast(`Reloaded characters/${state.game}.txt`));
+    fetchDefaultCharacters().then(() => showToast("Reloaded characters/starrail.txt"));
   });
 
   els.btnStart.addEventListener("click", startSorting);

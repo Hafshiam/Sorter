@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-contained LAN server for the Character Bias Sorter (HSR & Genshin)."""
+"""Self-contained LAN server for the Character Bias Sorter (Honkai: Star Rail)."""
 
 from __future__ import annotations
 
@@ -16,29 +16,19 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 CHARACTERS_DIR = BASE_DIR / "characters"
 IMAGES_DIR = BASE_DIR / "images"
-SUPPORTED_IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+SUPPORTED_IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
 
-GAME_CONFIGS = {
-    "starrail": {
-        "label": "Honkai: Star Rail",
-        "characters_file": CHARACTERS_DIR / "starrail.txt",
-        "images_dir": IMAGES_DIR / "StarRail",
-        "url_prefix": "/images/StarRail",
-    },
-    "genshin": {
-        "label": "Genshin Impact",
-        "characters_file": CHARACTERS_DIR / "genshin.txt",
-        "images_dir": IMAGES_DIR / "Genshin",
-        "url_prefix": "/images/Genshin",
-    },
-}
+GAME_ID = "starrail"
+GAME_LABEL = "Honkai: Star Rail"
+CHARACTERS_FILE = CHARACTERS_DIR / "starrail.txt"
+STARRAIL_IMAGES_DIR = IMAGES_DIR / "StarRail"
+STARRAIL_URL_PREFIX = "/images/StarRail"
 
 
 def ensure_workspace_files() -> None:
-    """Ensure game character and image directories exist."""
+    """Ensure character and Honkai: Star Rail image directories exist."""
     CHARACTERS_DIR.mkdir(parents=True, exist_ok=True)
-    for cfg in GAME_CONFIGS.values():
-        cfg["images_dir"].mkdir(parents=True, exist_ok=True)
+    STARRAIL_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def normalize_stem(stem: str) -> str:
@@ -98,6 +88,52 @@ def scan_images(images_dir: Path, url_prefix: str) -> tuple[dict[str, str], dict
     return exact_map, norm_map
 
 
+def scan_starrail_assets(images_dir: Path, url_prefix: str) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
+    """Scan StarRail Lightcone/ and Eidolon/ folders.
+
+    Returns:
+      lc_map: lowercase character name -> Light Cone URL
+      eidolon_map: lowercase character name -> {"e6": url, "e3": url, "e4": url}
+    """
+    lc_map: dict[str, str] = {}
+    eidolon_map: dict[str, dict[str, str]] = {}
+    ext_priority = {ext: idx for idx, ext in enumerate(SUPPORTED_IMAGE_EXTS)}
+
+    lc_dir = images_dir / "Lightcone"
+    if lc_dir.exists():
+        lc_candidates: list[tuple[int, Path]] = []
+        for entry in lc_dir.iterdir():
+            if entry.is_file() and entry.suffix.lower() in ext_priority:
+                lc_candidates.append((ext_priority[entry.suffix.lower()], entry))
+        lc_candidates.sort(key=lambda item: (item[0], item[1].name.lower()))
+        for _, path in lc_candidates:
+            stem = path.stem.strip()
+            if stem.upper().endswith("_LC"):
+                char_key = stem[:-3].strip().lower()
+                if char_key and char_key not in lc_map:
+                    lc_map[char_key] = f"{url_prefix}/Lightcone/{urllib.parse.quote(path.name)}"
+
+    eidolon_dir = images_dir / "Eidolon"
+    if eidolon_dir.exists():
+        eid_candidates: list[tuple[int, Path]] = []
+        for entry in eidolon_dir.iterdir():
+            if entry.is_file() and entry.suffix.lower() in ext_priority:
+                eid_candidates.append((ext_priority[entry.suffix.lower()], entry))
+        eid_candidates.sort(key=lambda item: (item[0], item[1].name.lower()))
+        for _, path in eid_candidates:
+            stem = path.stem.strip()
+            match = re.match(r"^(.*?)_(E[346])$", stem, re.IGNORECASE)
+            if match:
+                char_key = match.group(1).strip().lower()
+                slot = match.group(2).lower()
+                if char_key:
+                    slots = eidolon_map.setdefault(char_key, {})
+                    if slot not in slots:
+                        slots[slot] = f"{url_prefix}/Eidolon/{urllib.parse.quote(path.name)}"
+
+    return lc_map, eidolon_map
+
+
 def get_lan_ip() -> str:
     """Best-effort detection of the host's LAN IPv4 address (e.g., 192.168.x.x)."""
     try:
@@ -128,37 +164,60 @@ class SorterRequestHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
 
     def end_headers(self) -> None:
-        if self.path.startswith("/api/") or self.path.endswith((".html", ".css", ".js")) or self.path == "/":
+        path = urllib.parse.urlparse(self.path).path
+        if path.startswith("/api/") or path.endswith((".html", ".css", ".js")) or path == "/":
             self.send_header("Cache-Control", "no-store")
+        elif path.startswith("/images/"):
+            self.send_header("Cache-Control", "public, max-age=86400")
         super().end_headers()
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/characters":
             query = urllib.parse.parse_qs(parsed.query)
-            mode = (query.get("mode") or query.get("game") or ["starrail"])[0].lower()
-            self._handle_get_characters(mode)
+            mode = (query.get("mode") or query.get("game") or [GAME_ID])[0].lower()
+            if mode != GAME_ID:
+                self.send_error(HTTPStatus.BAD_REQUEST, f"Unsupported game mode: {mode}")
+                return
+            self._handle_get_characters()
             return
         super().do_GET()
 
-    def _handle_get_characters(self, game: str) -> None:
-        if game not in GAME_CONFIGS:
-            self.send_error(HTTPStatus.BAD_REQUEST, f"Unknown game mode: {game}")
-            return
-
-        cfg = GAME_CONFIGS[game]
-        names = load_characters(cfg["characters_file"])
-        exact_map, norm_map = scan_images(cfg["images_dir"], cfg["url_prefix"])
+    def _handle_get_characters(self) -> None:
+        names = load_characters(CHARACTERS_FILE)
+        exact_map, norm_map = scan_images(STARRAIL_IMAGES_DIR, STARRAIL_URL_PREFIX)
+        lc_map, eidolon_map = scan_starrail_assets(STARRAIL_IMAGES_DIR, STARRAIL_URL_PREFIX)
 
         characters = []
         for name in names:
-            url = exact_map.get(name.strip().lower()) or norm_map.get(normalize_stem(name))
-            characters.append({"name": name, "imageUrl": url})
+            key = name.strip().lower()
+            eidolons = eidolon_map.get(key, {})
+            lc_url = lc_map.get(key)
+            url = (
+                exact_map.get(key)
+                or norm_map.get(normalize_stem(name))
+                or eidolons.get("e4")
+                or eidolons.get("e6")
+                or eidolons.get("e3")
+                or lc_url
+            )
+            characters.append(
+                {
+                    "name": name,
+                    "imageUrl": url,
+                    "lightconeUrl": lc_url,
+                    "eidolons": {
+                        "e6": eidolons.get("e6"),
+                        "e3": eidolons.get("e3"),
+                        "e4": eidolons.get("e4"),
+                    },
+                }
+            )
 
         payload = json.dumps(
             {
-                "game": game,
-                "label": cfg["label"],
+                "game": GAME_ID,
+                "label": GAME_LABEL,
                 "characters": characters,
                 "imageMap": exact_map,
             },
