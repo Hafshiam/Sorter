@@ -1,0 +1,467 @@
+{
+  "Acheron": {
+    "path": "Nihility",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Aeon ★ Aha": {
+    "path": "Elation",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Aglaea": {
+    "path": "Remembrance",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Anaxa": {
+    "path": "Erudition",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Archer": {
+    "path": "Hunt",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Argenti": {
+    "path": "Erudition",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Arlan": {
+    "path": "Destruction",
+    "type": "Lightning",
+    "rarity": 4
+  },
+  "Ashveil": {
+    "path": "Hunt",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Asta": {
+    "path": "Harmony",
+    "type": "Fire",
+    "rarity": 4
+  },
+  "Astra Yao": {
+    "path": "Harmony",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Aventurine": {
+    "path": "Preservation",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Aventurine • Waveflair": {
+    "path": "Elation",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Bailu": {
+    "path": "Abundance",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Black Swan": {
+    "path": "Nihility",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Blade": {
+    "path": "Destruction",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Boothill": {
+    "path": "Hunt",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Bronya": {
+    "path": "Harmony",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Castorice": {
+    "path": "Remembrance",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Caelus": {
+    "path": "Destruction",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Cerydra": {
+    "path": "Harmony",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Cipher": {
+    "path": "Nihility",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Clara": {
+    "path": "Destruction",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Cyrene": {
+    "path": "Remembrance",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Dan Heng": {
+    "path": "Hunt",
+    "type": "Wind",
+    "rarity": 4
+  },
+  "Dan Heng • Imbibitor Lunae": {
+    "path": "Destruction",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Dan Heng • Permansor Terrae": {
+    "path": "Preservation",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Dr. Ratio": {
+    "path": "Hunt",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Ellen": {
+    "path": "Hunt",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Evanescia": {
+    "path": "Elation",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Evernight": {
+    "path": "Remembrance",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Feixiao": {
+    "path": "Hunt",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Firefly": {
+    "path": "Destruction",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Fu Xuan": {
+    "path": "Preservation",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Fugue": {
+    "path": "Nihility",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Gallagher": {
+    "path": "Abundance",
+    "type": "Fire",
+    "rarity": 4
+  },
+  "Gepard": {
+    "path": "Preservation",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Gilgamesh": {
+    "path": "Destruction",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Guinaifen": {
+    "path": "Nihility",
+    "type": "Fire",
+    "rarity": 4
+  },
+  "Hanya": {
+    "path": "Harmony",
+    "type": "Physical",
+    "rarity": 4
+  },
+  "Herta": {
+    "path": "Erudition",
+    "type": "Ice",
+    "rarity": 4
+  },
+  "Himeko": {
+    "path": "Erudition",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Himeko • Nova": {
+    "path": "Erudition",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Hook": {
+    "path": "Destruction",
+    "type": "Fire",
+    "rarity": 4
+  },
+  "Huohuo": {
+    "path": "Abundance",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Hyacine": {
+    "path": "Remembrance",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Hysilens": {
+    "path": "Nihility",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Jade": {
+    "path": "Erudition",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Jiaoqiu": {
+    "path": "Nihility",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Jing Yuan": {
+    "path": "Erudition",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Jingliu": {
+    "path": "Destruction",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Kafka": {
+    "path": "Nihility",
+    "type": "Lightning",
+    "rarity": 5
+  },
+  "Lingsha": {
+    "path": "Abundance",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Luka": {
+    "path": "Nihility",
+    "type": "Physical",
+    "rarity": 4
+  },
+  "Luocha": {
+    "path": "Abundance",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Lynx": {
+    "path": "Abundance",
+    "type": "Quantum",
+    "rarity": 4
+  },
+  "March 7th (Preservation)": {
+    "path": "Preservation",
+    "type": "Ice",
+    "rarity": 4
+  },
+  "March 7th (The Hunt)": {
+    "path": "Hunt",
+    "type": "Imaginary",
+    "rarity": 4
+  },
+  "Misha": {
+    "path": "Destruction",
+    "type": "Ice",
+    "rarity": 4
+  },
+  "Mortenax Blade": {
+    "path": "Nihility",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Moze": {
+    "path": "Hunt",
+    "type": "Lightning",
+    "rarity": 4
+  },
+  "Mydei": {
+    "path": "Destruction",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Natasha": {
+    "path": "Abundance",
+    "type": "Physical",
+    "rarity": 4
+  },
+  "Pearl": {
+    "path": "Elation",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Pela": {
+    "path": "Nihility",
+    "type": "Ice",
+    "rarity": 4
+  },
+  "Phainon": {
+    "path": "Destruction",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Qingque": {
+    "path": "Erudition",
+    "type": "Quantum",
+    "rarity": 4
+  },
+  "Rappa": {
+    "path": "Erudition",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Rin Tohsaka": {
+    "path": "Erudition",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Robin": {
+    "path": "Harmony",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Robin • Summeretto": {
+    "path": "Harmony",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Ruan Mei": {
+    "path": "Harmony",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Saber": {
+    "path": "Destruction",
+    "type": "Wind",
+    "rarity": 5
+  },
+  "Sampo": {
+    "path": "Nihility",
+    "type": "Wind",
+    "rarity": 4
+  },
+  "Seele": {
+    "path": "Hunt",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Serval": {
+    "path": "Erudition",
+    "type": "Lightning",
+    "rarity": 4
+  },
+  "Silver Wolf": {
+    "path": "Nihility",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Silver Wolf LV.999": {
+    "path": "Elation",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Sparkle": {
+    "path": "Harmony",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Sparxie": {
+    "path": "Elation",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Stelle": {
+    "path": "Destruction",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Sunday": {
+    "path": "Harmony",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Sushang": {
+    "path": "Hunt",
+    "type": "Physical",
+    "rarity": 4
+  },
+  "The Dahlia": {
+    "path": "Nihility",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "The Herta": {
+    "path": "Erudition",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Tingyun": {
+    "path": "Harmony",
+    "type": "Lightning",
+    "rarity": 4
+  },
+  "Topaz & Numby": {
+    "path": "Hunt",
+    "type": "Fire",
+    "rarity": 5
+  },
+  "Tribbie": {
+    "path": "Harmony",
+    "type": "Quantum",
+    "rarity": 5
+  },
+  "Welt": {
+    "path": "Nihility",
+    "type": "Imaginary",
+    "rarity": 5
+  },
+  "Xueyi": {
+    "path": "Destruction",
+    "type": "Quantum",
+    "rarity": 4
+  },
+  "Yanqing": {
+    "path": "Hunt",
+    "type": "Ice",
+    "rarity": 5
+  },
+  "Yao Guang": {
+    "path": "Elation",
+    "type": "Physical",
+    "rarity": 5
+  },
+  "Yukong": {
+    "path": "Harmony",
+    "type": "Imaginary",
+    "rarity": 4
+  },
+  "Yunli": {
+    "path": "Destruction",
+    "type": "Physical",
+    "rarity": 5
+  }
+}

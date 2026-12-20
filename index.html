@@ -16,7 +16,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <div>
-          <h1>Honkai Star Rail ‧ Character Bias Sorter</h1>
+          <h1>Character Bias Sorter</h1>
           <p class="subtitle">Pairwise Merge-Sort Ranking</p>
         </div>
       </div>
@@ -26,7 +26,7 @@
       <!-- SETUP VIEW -->
       <section id="setup-view" class="view">
         <div class="setup-grid">
-          <div class="panel">
+          <div class="panel setup-controls-panel">
             <div class="panel-header">
               <div>
                 <span class="eyebrow" id="source-badge">STARRAIL.TXT</span>
@@ -46,37 +46,53 @@
               </button>
             </div>
 
-            <div class="roster-preview-wrap">
-              <div class="roster-preview-header">
-                <span>Character Roster</span>
-                <span class="muted" id="image-match-count"></span>
+            <div class="filter-section">
+              <div class="filter-row-head">
+                <span class="sp-status-label">Selection Controls</span>
+                <div class="quick-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-select-all">All</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-all">Clear</button>
+                </div>
               </div>
-              <div class="roster-grid" id="roster-preview"></div>
+
+              <label class="exclude-sp-box" for="chk-exclude-sp">
+                <input type="checkbox" id="chk-exclude-sp" />
+                <span class="exclude-sp-copy">
+                  <span class="exclude-sp-title">Exclude SP</span>
+                  <span class="exclude-sp-sub">Same base name = same person (The Herta, Fugue, Sparxie &amp; Evernight
+                    kept separate)</span>
+                </span>
+                <span class="sp-count-pill" id="sp-detected-count">0</span>
+              </label>
+
+              <div class="sp-excluded-list" id="sp-excluded-list"></div>
+            </div>
+
+            <div class="filter-section" id="meta-filters">
+              <div class="filter-group" id="filter-rarity-group" hidden>
+                <span class="sp-status-label">Rarity</span>
+                <div class="pill-row" id="filter-rarity"></div>
+              </div>
+
+              <div class="filter-group" id="filter-path-group" hidden>
+                <span class="sp-status-label">Path</span>
+                <div class="pill-row" id="filter-path"></div>
+              </div>
+
+              <div class="filter-group" id="filter-type-group" hidden>
+                <span class="sp-status-label">Type</span>
+                <div class="pill-row" id="filter-type"></div>
+              </div>
             </div>
           </div>
 
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <span class="eyebrow">Filter Options</span>
-                <h2>Exclude SP</h2>
-              </div>
-              <button type="button" class="btn btn-ghost btn-sm toggle-btn" id="btn-exclude-sp" aria-pressed="false">
-                Off
-              </button>
+          <div class="panel setup-roster-panel">
+            <div class="roster-toolbar">
+              <input type="search" id="roster-search" class="roster-search" placeholder="Search character..."
+                autocomplete="off" aria-label="Search character" />
+              <span class="roster-counter" id="image-match-count">0 / 0 picked</span>
             </div>
-            <p class="muted">
-              Hide alternate / SP versions of the same character (e.g. <code>•</code> forms, <code>(...)</code> paths,
-              <code>The Herta</code>, <code>LV.999</code>) so each character appears only once.
-            </p>
-
-            <div class="sp-status-box" id="sp-status-box">
-              <div class="sp-status-row">
-                <span class="sp-status-label">Detected SP / Duplicates</span>
-                <span class="sp-count-pill" id="sp-detected-count">0</span>
-              </div>
-              <div class="sp-excluded-list" id="sp-excluded-list"></div>
-            </div>
+            <div class="roster-grid" id="roster-preview"></div>
           </div>
         </div>
       </section>

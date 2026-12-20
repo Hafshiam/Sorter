@@ -21,6 +21,7 @@ SUPPORTED_IMAGE_EXTS = (".webp", ".png", ".jpg", ".jpeg")
 GAME_ID = "starrail"
 GAME_LABEL = "Honkai: Star Rail"
 CHARACTERS_FILE = CHARACTERS_DIR / "starrail.txt"
+META_FILE = CHARACTERS_DIR / "starrail_meta.json"
 STARRAIL_IMAGES_DIR = IMAGES_DIR / "StarRail"
 STARRAIL_URL_PREFIX = "/images/StarRail"
 
@@ -54,6 +55,36 @@ def load_characters(characters_file: Path) -> list[str]:
                 continue
             names.append(line)
     return names
+
+
+def load_character_meta(meta_file: Path) -> dict[str, dict]:
+    """Read character metadata (path, type, rarity) from starrail_meta.json."""
+    if not meta_file.exists():
+        return {}
+    try:
+        with meta_file.open("r", encoding="utf-8-sig") as f:
+            raw = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+
+    meta_map: dict[str, dict] = {}
+    for name, info in raw.items():
+        if not isinstance(name, str) or not isinstance(info, dict):
+            continue
+        key = name.strip().lower()
+        if not key:
+            continue
+        path_val = info.get("path")
+        type_val = info.get("type")
+        rarity_val = info.get("rarity")
+        meta_map[key] = {
+            "path": path_val.strip() if isinstance(path_val, str) and path_val.strip() else None,
+            "type": type_val.strip() if isinstance(type_val, str) and type_val.strip() else None,
+            "rarity": rarity_val if isinstance(rarity_val, int) else None,
+        }
+    return meta_map
 
 
 def scan_images(images_dir: Path, url_prefix: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -134,6 +165,68 @@ def scan_starrail_assets(images_dir: Path, url_prefix: str) -> tuple[dict[str, s
     return lc_map, eidolon_map
 
 
+def scan_prefixed_icons(folder: Path, url_prefix: str, prefix: str) -> dict[str, str]:
+    """Scan Path/ or Type/ icons like Path_Hunt.webp or Type_Fire.webp.
+
+    Returns:
+      {display_name: url}, e.g. {"Hunt": "/images/StarRail/Path/Path_Hunt.webp"}
+    """
+    icon_map: dict[str, str] = {}
+    if not folder.exists():
+        return icon_map
+
+    ext_priority = {ext: idx for idx, ext in enumerate(SUPPORTED_IMAGE_EXTS)}
+    candidates: list[tuple[int, Path]] = []
+    for entry in folder.iterdir():
+        if entry.is_file() and entry.suffix.lower() in ext_priority:
+            candidates.append((ext_priority[entry.suffix.lower()], entry))
+    candidates.sort(key=lambda item: (item[0], item[1].name.lower()))
+
+    seen_lower: set[str] = set()
+    pattern = re.compile(rf"^{re.escape(prefix)}[_\s]+(.+)$", re.IGNORECASE)
+    for _, path in candidates:
+        stem = path.stem.strip()
+        match = pattern.match(stem)
+        label = match.group(1).strip() if match else stem
+        key = label.lower()
+        if key and key not in seen_lower:
+            seen_lower.add(key)
+            icon_map[label] = f"{url_prefix}/{urllib.parse.quote(path.name)}"
+
+    return icon_map
+
+
+def scan_loading_backgrounds(folder: Path, url_prefix: str) -> list[dict[str, str]]:
+    """Scan Loading/ banners like Loading_Background_Jarilo-VI.webp."""
+    if not folder.exists():
+        return []
+
+    ext_priority = {ext: idx for idx, ext in enumerate(SUPPORTED_IMAGE_EXTS)}
+    candidates: list[tuple[int, Path]] = []
+    for entry in folder.iterdir():
+        if entry.is_file() and entry.suffix.lower() in ext_priority:
+            candidates.append((ext_priority[entry.suffix.lower()], entry))
+    candidates.sort(key=lambda item: (item[0], item[1].name.lower()))
+
+    seen_labels: set[str] = set()
+    results: list[dict[str, str]] = []
+    for _, path in candidates:
+        stem = path.stem.strip()
+        cleaned = re.sub(r"^loading_background_", "", stem, flags=re.IGNORECASE)
+        label = cleaned.replace("_", " ").strip() or stem
+        if label.lower() in seen_labels:
+            continue
+        seen_labels.add(label.lower())
+        results.append(
+            {
+                "name": stem,
+                "label": label,
+                "url": f"{url_prefix}/{urllib.parse.quote(path.name)}",
+            }
+        )
+    return results
+
+
 def get_lan_ip() -> str:
     """Best-effort detection of the host's LAN IPv4 address (e.g., 192.168.x.x)."""
     try:
@@ -185,14 +278,27 @@ class SorterRequestHandler(SimpleHTTPRequestHandler):
 
     def _handle_get_characters(self) -> None:
         names = load_characters(CHARACTERS_FILE)
+        meta_map = load_character_meta(META_FILE)
         exact_map, norm_map = scan_images(STARRAIL_IMAGES_DIR, STARRAIL_URL_PREFIX)
         lc_map, eidolon_map = scan_starrail_assets(STARRAIL_IMAGES_DIR, STARRAIL_URL_PREFIX)
+
+        path_icons = scan_prefixed_icons(STARRAIL_IMAGES_DIR / "Path", f"{STARRAIL_URL_PREFIX}/Path", "Path")
+        type_icons = scan_prefixed_icons(STARRAIL_IMAGES_DIR / "Type", f"{STARRAIL_URL_PREFIX}/Type", "Type")
+        loading_bgs = scan_loading_backgrounds(STARRAIL_IMAGES_DIR / "Loading", f"{STARRAIL_URL_PREFIX}/Loading")
+
+        path_icons_lower = {k.lower(): v for k, v in path_icons.items()}
+        type_icons_lower = {k.lower(): v for k, v in type_icons.items()}
 
         characters = []
         for name in names:
             key = name.strip().lower()
             eidolons = eidolon_map.get(key, {})
             lc_url = lc_map.get(key)
+            meta = meta_map.get(key, {})
+            char_path = meta.get("path")
+            char_type = meta.get("type")
+            char_rarity = meta.get("rarity")
+
             url = (
                 exact_map.get(key)
                 or norm_map.get(normalize_stem(name))
@@ -206,6 +312,11 @@ class SorterRequestHandler(SimpleHTTPRequestHandler):
                     "name": name,
                     "imageUrl": url,
                     "lightconeUrl": lc_url,
+                    "path": char_path,
+                    "type": char_type,
+                    "rarity": char_rarity,
+                    "pathIconUrl": path_icons_lower.get(char_path.lower()) if char_path else None,
+                    "typeIconUrl": type_icons_lower.get(char_type.lower()) if char_type else None,
                     "eidolons": {
                         "e6": eidolons.get("e6"),
                         "e3": eidolons.get("e3"),
@@ -220,6 +331,9 @@ class SorterRequestHandler(SimpleHTTPRequestHandler):
                 "label": GAME_LABEL,
                 "characters": characters,
                 "imageMap": exact_map,
+                "paths": path_icons,
+                "types": type_icons,
+                "loadingBackgrounds": loading_bgs,
             },
             ensure_ascii=False,
         ).encode("utf-8")

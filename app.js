@@ -12,17 +12,18 @@
     ["#9333ea", "#6366f1"],
   ];
 
-  const SP_ALIAS_MAP = {
-    fugue: "tingyun",
-    sparxie: "sparkle",
-    evernight: "march 7th",
-  };
+  // Names that must remain separate characters even when sharing a base word
+  const SP_EXCEPTIONS = new Set(["the herta"]);
 
   const state = {
     defaultCharacters: [],
-    activeCharacters: [],
+    meta: {},
+    spExcludedSet: new Set(),
     excludedSpCharacters: [],
+    selectedNames: new Set(),
+    searchQuery: "",
     excludeSp: false,
+    activeCharacters: [],
     sort: null,
     results: [],
   };
@@ -43,11 +44,20 @@
     rosterSummary: document.getElementById("roster-summary"),
     imageMatchCount: document.getElementById("image-match-count"),
     rosterPreview: document.getElementById("roster-preview"),
+    rosterSearch: document.getElementById("roster-search"),
     btnReload: document.getElementById("btn-reload"),
     btnStart: document.getElementById("btn-start"),
-    btnExcludeSp: document.getElementById("btn-exclude-sp"),
+    btnSelectAll: document.getElementById("btn-select-all"),
+    btnClearAll: document.getElementById("btn-clear-all"),
+    chkExcludeSp: document.getElementById("chk-exclude-sp"),
     spDetectedCount: document.getElementById("sp-detected-count"),
     spExcludedList: document.getElementById("sp-excluded-list"),
+    filterRarityGroup: document.getElementById("filter-rarity-group"),
+    filterRarity: document.getElementById("filter-rarity"),
+    filterPathGroup: document.getElementById("filter-path-group"),
+    filterPath: document.getElementById("filter-path"),
+    filterTypeGroup: document.getElementById("filter-type-group"),
+    filterType: document.getElementById("filter-type"),
 
     matchupCounter: document.getElementById("matchup-counter"),
     progressPercent: document.getElementById("progress-percent"),
@@ -153,7 +163,7 @@
     return name
       .replace(/\s*•.*$/u, "")
       .replace(/\s*\([^)]*\)\s*$/u, "")
-      .replace(/\s+LV\.\d+$/iu, "")
+      .replace(/\s+LV\.?\d+$/iu, "")
       .trim()
       .toLowerCase();
   }
@@ -162,10 +172,12 @@
     const baseSet = new Set(characters.map((c) => stripSpDecorators(c.name)));
 
     const getCanonicalKey = (name) => {
-      const stripped = stripSpDecorators(name);
-      if (SP_ALIAS_MAP[stripped]) {
-        return { key: SP_ALIAS_MAP[stripped], isSecondaryForm: true };
+      const lower = name.trim().toLowerCase();
+      if (SP_EXCEPTIONS.has(lower)) {
+        return { key: lower, isSecondaryForm: false };
       }
+
+      const stripped = stripSpDecorators(name);
       const words = stripped.split(/\s+/);
       if (words.length >= 2) {
         const withoutFirst = words.slice(1).join(" ");
@@ -173,11 +185,10 @@
           return { key: withoutFirst, isSecondaryForm: true };
         }
       }
-      const isDecorated = stripped !== name.trim().toLowerCase();
+      const isDecorated = stripped !== lower;
       return { key: stripped, isSecondaryForm: isDecorated };
     };
 
-    // Prefer keeping the base (non-secondary) form for each canonical key.
     const primaryIndexByKey = new Map();
     characters.forEach((char, idx) => {
       const { key, isSecondaryForm } = getCanonicalKey(char.name);
@@ -206,47 +217,193 @@
     return { kept, excluded };
   }
 
-  function applyActiveFilter() {
-    const { kept, excluded } = partitionSpCharacters(state.defaultCharacters);
-    state.excludedSpCharacters = excluded;
-    state.activeCharacters = state.excludeSp ? kept : state.defaultCharacters;
+  function isEligible(charName) {
+    return !(state.excludeSp && state.spExcludedSet.has(charName));
   }
 
-  async function fetchDefaultCharacters() {
+  function getCharMeta(char) {
+    return (
+      char.meta ||
+      state.meta[char.name] ||
+      (char.rarity || char.path || char.type
+        ? { rarity: char.rarity, path: char.path, type: char.type }
+        : null)
+    );
+  }
+
+  function applyActiveFilter() {
+    const { excluded } = partitionSpCharacters(state.defaultCharacters);
+    state.excludedSpCharacters = excluded;
+    state.spExcludedSet = new Set(excluded.map((c) => c.name));
+    state.activeCharacters = state.defaultCharacters.filter(
+      (c) => state.selectedNames.has(c.name) && isEligible(c.name)
+    );
+  }
+
+  async function fetchCharacterMeta() {
+    try {
+      const res = await fetch("/characters/starrail_meta.json", { cache: "no-store" });
+      if (!res.ok) return {};
+      const data = await res.json();
+      return data && typeof data === "object" ? data : {};
+    } catch {
+      return {};
+    }
+  }
+
+  async function fetchDefaultCharacters(preserveSelection = false) {
     document.body.dataset.game = "starrail";
     try {
-      const res = await fetch("/api/characters", {
-        cache: "no-store",
-      });
+      const [res, meta] = await Promise.all([
+        fetch("/api/characters", { cache: "no-store" }),
+        fetchCharacterMeta(),
+      ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.defaultCharacters = data.characters || [];
+      state.meta = meta || {};
+
+      if (preserveSelection && state.selectedNames.size > 0) {
+        const valid = new Set(state.defaultCharacters.map((c) => c.name));
+        state.selectedNames = new Set(
+          Array.from(state.selectedNames).filter((n) => valid.has(n))
+        );
+      } else {
+        // Start with the full roster picked
+        state.selectedNames = new Set(state.defaultCharacters.map((c) => c.name));
+      }
+
       applyActiveFilter();
       renderSetup();
-    } catch (err) {
+    } catch {
       els.rosterSummary.textContent = "Could not load characters from server.";
       showToast("Failed to load characters/starrail.txt");
     }
   }
 
+  function toggleGroupByPredicate(predicate) {
+    const targets = state.defaultCharacters.filter(
+      (c) => isEligible(c.name) && predicate(c)
+    );
+    if (targets.length === 0) return;
+
+    const allSelected = targets.every((c) => state.selectedNames.has(c.name));
+    for (const c of targets) {
+      if (allSelected) {
+        state.selectedNames.delete(c.name);
+      } else {
+        state.selectedNames.add(c.name);
+      }
+    }
+    applyActiveFilter();
+    renderSetup();
+  }
+
+  function renderPillGroup(groupEl, containerEl, items, getPredicate, iconFolder) {
+    containerEl.innerHTML = "";
+    if (items.length === 0) {
+      groupEl.hidden = true;
+      return;
+    }
+    groupEl.hidden = false;
+
+    for (const item of items) {
+      const predicate = getPredicate(item);
+      const targets = state.defaultCharacters.filter(
+        (c) => isEligible(c.name) && predicate(c)
+      );
+      const allSelected =
+        targets.length > 0 && targets.every((c) => state.selectedNames.has(c.name));
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `filter-pill${allSelected ? " is-active" : ""}`;
+      btn.setAttribute("aria-pressed", String(allSelected));
+
+      if (iconFolder) {
+        const icon = document.createElement("img");
+        const prefix = iconFolder === "Path" ? "Path_" : "Type_";
+        icon.src = `/images/StarRail/${iconFolder}/${prefix}${encodeURIComponent(item)}.webp`;
+        icon.alt = "";
+        icon.loading = "lazy";
+        icon.addEventListener("error", () => icon.remove(), { once: true });
+        btn.appendChild(icon);
+      }
+
+      const label = document.createElement("span");
+      label.textContent = typeof item === "number" ? `${item}★` : item;
+      btn.appendChild(label);
+
+      btn.addEventListener("click", () => toggleGroupByPredicate(predicate));
+      containerEl.appendChild(btn);
+    }
+  }
+
+  function renderMetaFilters() {
+    const rarities = new Set();
+    const paths = new Set();
+    const types = new Set();
+
+    for (const char of state.defaultCharacters) {
+      const m = getCharMeta(char);
+      if (!m) continue;
+      if (m.rarity === 4 || m.rarity === 5) rarities.add(m.rarity);
+      if (m.path) paths.add(m.path);
+      if (m.type) types.add(m.type);
+    }
+
+    renderPillGroup(
+      els.filterRarityGroup,
+      els.filterRarity,
+      Array.from(rarities).sort((a, b) => b - a),
+      (rarity) => (char) => {
+        const m = getCharMeta(char);
+        return m && m.rarity === rarity;
+      },
+      null
+    );
+
+    renderPillGroup(
+      els.filterPathGroup,
+      els.filterPath,
+      Array.from(paths).sort(),
+      (path) => (char) => {
+        const m = getCharMeta(char);
+        return m && m.path === path;
+      },
+      "Path"
+    );
+
+    renderPillGroup(
+      els.filterTypeGroup,
+      els.filterType,
+      Array.from(types).sort(),
+      (type) => (char) => {
+        const m = getCharMeta(char);
+        return m && m.type === type;
+      },
+      "Type"
+    );
+  }
+
   function renderSetup() {
-    const chars = state.activeCharacters;
-    const matchedImages = chars.filter((c) => Boolean(c.imageUrl)).length;
+    const allChars = state.defaultCharacters;
+    const pickedChars = state.activeCharacters;
+    const totalEligible = allChars.filter((c) => isEligible(c.name)).length;
     const fileLabel = "STARRAIL.TXT";
 
     els.sourceBadge.textContent = state.excludeSp
       ? `${fileLabel} · SP Excluded`
       : fileLabel;
 
-    els.btnExcludeSp.setAttribute("aria-pressed", String(state.excludeSp));
-    els.btnExcludeSp.textContent = state.excludeSp ? "On" : "Off";
-
+    els.chkExcludeSp.checked = state.excludeSp;
     els.spDetectedCount.textContent = String(state.excludedSpCharacters.length);
+
     els.spExcludedList.innerHTML = "";
     if (state.excludedSpCharacters.length === 0) {
       const empty = document.createElement("span");
       empty.className = "muted";
-      empty.textContent = "No SP or duplicate variants detected.";
+      empty.textContent = "No SP variants detected.";
       els.spExcludedList.appendChild(empty);
     } else {
       for (const char of state.excludedSpCharacters) {
@@ -257,34 +414,67 @@
       }
     }
 
-    if (chars.length === 0) {
+    if (allChars.length === 0) {
       els.rosterTitle.textContent = "No Characters Found";
-      els.rosterSummary.textContent = "Add at least 2 character names to characters.txt.";
+      els.rosterSummary.textContent = "Add at least 2 character names to characters/starrail.txt.";
+      els.btnStart.textContent = "Start Sorting";
       els.btnStart.disabled = true;
-    } else if (chars.length === 1) {
-      els.rosterTitle.textContent = "1 Character Loaded";
-      els.rosterSummary.textContent = "Add at least 1 more character to begin sorting.";
+    } else if (pickedChars.length < 2) {
+      els.rosterTitle.textContent = `${pickedChars.length} Selected`;
+      els.rosterSummary.textContent = "Pick at least 2 characters on the right to begin sorting.";
+      els.btnStart.textContent = `Start Sorting (${pickedChars.length})`;
       els.btnStart.disabled = true;
     } else {
-      els.rosterTitle.textContent = `${chars.length} Characters Ready`;
+      els.rosterTitle.textContent = `${pickedChars.length} Characters Ready`;
       els.rosterSummary.textContent =
         "Names will be shuffled before sorting so line order never biases ties.";
+      els.btnStart.textContent = `Start Sorting (${pickedChars.length})`;
       els.btnStart.disabled = false;
     }
 
-    els.imageMatchCount.textContent = `${matchedImages}/${chars.length} images matched`;
+    els.imageMatchCount.textContent = `${pickedChars.length} / ${totalEligible} picked`;
 
+    renderMetaFilters();
+
+    const query = state.searchQuery.trim().toLowerCase();
     els.rosterPreview.innerHTML = "";
-    for (const char of chars) {
-      const chip = document.createElement("div");
-      chip.className = "roster-chip";
+    for (const char of allChars) {
+      if (query && !char.name.toLowerCase().includes(query)) continue;
+
+      const isSpHidden = state.excludeSp && state.spExcludedSet.has(char.name);
+      const isPicked = !isSpHidden && state.selectedNames.has(char.name);
+
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `roster-chip${isPicked ? " is-picked" : ""}${isSpHidden ? " is-sp-hidden" : ""}`;
+      chip.disabled = isSpHidden;
+      chip.setAttribute("aria-pressed", String(isPicked));
+      chip.title = isSpHidden ? `${char.name} (hidden by Exclude SP)` : char.name;
+
       chip.appendChild(createPortraitElement(char, true));
 
       const nameEl = document.createElement("span");
       nameEl.className = "roster-chip-name";
       nameEl.textContent = char.name;
-      nameEl.title = char.name;
       chip.appendChild(nameEl);
+
+      if (isSpHidden) {
+        const tag = document.createElement("span");
+        tag.className = "roster-sp-tag";
+        tag.textContent = "SP";
+        chip.appendChild(tag);
+      }
+
+      chip.addEventListener("click", () => {
+        if (isSpHidden) return;
+        if (state.selectedNames.has(char.name)) {
+          state.selectedNames.delete(char.name);
+        } else {
+          state.selectedNames.add(char.name);
+        }
+        applyActiveFilter();
+        renderSetup();
+      });
 
       els.rosterPreview.appendChild(chip);
     }
@@ -391,7 +581,6 @@
           s.activeMerge = null;
           continue;
         }
-        // Need user comparison between m.left[m.leftIdx] and m.right[m.rightIdx]
         return null;
       }
     }
@@ -762,20 +951,39 @@
   // --- Event Listeners ---
 
   els.btnReload.addEventListener("click", () => {
-    fetchDefaultCharacters().then(() => showToast("Reloaded characters/starrail.txt"));
+    fetchDefaultCharacters(true).then(() => showToast("Reloaded characters/starrail.txt"));
   });
 
   els.btnStart.addEventListener("click", startSorting);
 
-  els.btnExcludeSp.addEventListener("click", () => {
-    state.excludeSp = !state.excludeSp;
+  els.btnSelectAll.addEventListener("click", () => {
+    for (const char of state.defaultCharacters) {
+      if (isEligible(char.name)) state.selectedNames.add(char.name);
+    }
+    applyActiveFilter();
+    renderSetup();
+  });
+
+  els.btnClearAll.addEventListener("click", () => {
+    state.selectedNames.clear();
+    applyActiveFilter();
+    renderSetup();
+  });
+
+  els.chkExcludeSp.addEventListener("change", () => {
+    state.excludeSp = els.chkExcludeSp.checked;
     applyActiveFilter();
     renderSetup();
     showToast(
       state.excludeSp
-        ? `Excluded ${state.excludedSpCharacters.length} SP / duplicate characters`
+        ? `Excluded ${state.excludedSpCharacters.length} SP characters`
         : "Included all characters"
     );
+  });
+
+  els.rosterSearch.addEventListener("input", () => {
+    state.searchQuery = els.rosterSearch.value;
+    renderSetup();
   });
 
   els.cardLeft.addEventListener("click", () => chooseSide("left"));
@@ -814,5 +1022,5 @@
 
   // Boot
   showView("setup");
-  fetchDefaultCharacters();
+  fetchDefaultCharacters(false);
 })();
