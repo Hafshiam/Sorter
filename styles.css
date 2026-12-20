@@ -15,6 +15,16 @@
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+  /* HSR Loading Screen Theme (applied to VS view first) */
+  --hsr-bg: #0c0c0f;
+  --hsr-card-bg: rgba(18, 17, 23, 0.92);
+  --hsr-gold: #d8be89;
+  --hsr-gold-bright: #efe0be;
+  --hsr-gold-dim: #9e885c;
+  --hsr-gold-line: rgba(226, 204, 158, 0.78);
+  --hsr-gold-border: rgba(226, 204, 158, 0.18);
+  --hsr-gold-track: rgba(226, 204, 158, 0.18);
 }
 
 *,
@@ -48,6 +58,129 @@ body[data-view="results"] {
   height: auto;
   min-height: 100dvh;
   overflow-y: auto;
+}
+
+/* VS View: HSR Loading Screen Color Scheme */
+html:has(body[data-view="sort"]),
+body[data-view="sort"] {
+  background: var(--hsr-bg);
+}
+
+body[data-view="sort"] .bg-glow {
+  background:
+    radial-gradient(ellipse 68% 44% at 50% 22%, rgba(74, 68, 102, 0.16), transparent 68%),
+    radial-gradient(ellipse 56% 36% at 50% 62%, rgba(196, 174, 128, 0.06), transparent 72%),
+    radial-gradient(circle at 22% 18%, rgba(216, 190, 137, 0.04), transparent 46%),
+    radial-gradient(circle at 80% 78%, rgba(108, 98, 146, 0.07), transparent 48%);
+}
+
+/* Static faint cosmic dust layer */
+body[data-view="sort"] .bg-glow::before,
+body[data-view="sort"] .bg-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+body[data-view="sort"] .bg-glow::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 9% 14%, rgba(235, 224, 198, 0.24), transparent 100%),
+    radial-gradient(1px 1px at 17% 28%, rgba(216, 190, 137, 0.2), transparent 100%),
+    radial-gradient(1px 1px at 26% 11%, rgba(235, 224, 198, 0.18), transparent 100%),
+    radial-gradient(1.5px 1.5px at 34% 21%, rgba(235, 224, 198, 0.16), transparent 100%),
+    radial-gradient(1px 1px at 46% 8%, rgba(235, 224, 198, 0.22), transparent 100%),
+    radial-gradient(1px 1px at 61% 16%, rgba(216, 190, 137, 0.18), transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 10%, rgba(235, 224, 198, 0.22), transparent 100%),
+    radial-gradient(1px 1px at 84% 24%, rgba(235, 224, 198, 0.18), transparent 100%),
+    radial-gradient(1px 1px at 92% 13%, rgba(216, 190, 137, 0.2), transparent 100%),
+    radial-gradient(1.5px 1.5px at 6% 49%, rgba(235, 224, 198, 0.16), transparent 100%),
+    radial-gradient(1px 1px at 14% 66%, rgba(216, 190, 137, 0.15), transparent 100%),
+    radial-gradient(1px 1px at 89% 54%, rgba(235, 224, 198, 0.16), transparent 100%),
+    radial-gradient(1.5px 1.5px at 94% 72%, rgba(216, 190, 137, 0.15), transparent 100%),
+    radial-gradient(1px 1px at 23% 84%, rgba(235, 224, 198, 0.18), transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 89%, rgba(216, 190, 137, 0.15), transparent 100%),
+    radial-gradient(1px 1px at 68% 82%, rgba(235, 224, 198, 0.18), transparent 100%),
+    radial-gradient(1px 1px at 79% 91%, rgba(235, 224, 198, 0.14), transparent 100%);
+}
+
+/* Gently twinkling dust motes (compositor-only opacity shift) */
+@keyframes hsr-dust-twinkle {
+
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+body[data-view="sort"] .bg-glow::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 13% 19%, rgba(242, 232, 208, 0.34), transparent 100%),
+    radial-gradient(2px 2px at 57% 11%, rgba(242, 232, 208, 0.32), transparent 100%),
+    radial-gradient(1.5px 1.5px at 69% 19%, rgba(216, 190, 137, 0.3), transparent 100%),
+    radial-gradient(1.5px 1.5px at 87% 31%, rgba(242, 232, 208, 0.28), transparent 100%),
+    radial-gradient(1.5px 1.5px at 11% 42%, rgba(216, 190, 137, 0.26), transparent 100%),
+    radial-gradient(2px 2px at 91% 63%, rgba(242, 232, 208, 0.28), transparent 100%),
+    radial-gradient(1.5px 1.5px at 31% 78%, rgba(216, 190, 137, 0.28), transparent 100%),
+    radial-gradient(1.5px 1.5px at 54% 93%, rgba(242, 232, 208, 0.26), transparent 100%),
+    radial-gradient(2px 2px at 76% 74%, rgba(216, 190, 137, 0.25), transparent 100%);
+  will-change: opacity;
+  animation: hsr-dust-twinkle 12s ease-in-out infinite;
+}
+
+body[data-view="sort"] .topbar {
+  margin-bottom: 10px;
+}
+
+body[data-view="sort"] .brand-mark {
+  background: linear-gradient(135deg, rgba(216, 190, 137, 0.18), rgba(158, 136, 92, 0.08));
+  border-color: rgba(226, 204, 158, 0.36);
+  color: var(--hsr-gold-bright);
+}
+
+body[data-view="sort"] .fighter-card {
+  background: var(--hsr-card-bg);
+  border-color: var(--hsr-gold-border);
+}
+
+body[data-view="sort"] .fighter-card:hover {
+  border-color: rgba(226, 204, 158, 0.52);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 204, 158, 0.2);
+}
+
+body[data-view="sort"] .lc-stage {
+  border-color: rgba(226, 204, 158, 0.3);
+  background: rgba(14, 13, 19, 0.35);
+}
+
+body[data-view="sort"] .vs-divider span {
+  background: rgba(15, 14, 20, 0.94);
+  border-color: rgba(226, 204, 158, 0.36);
+  color: var(--hsr-gold-bright);
+}
+
+body[data-view="sort"] .fighter-tied {
+  color: var(--hsr-gold);
+}
+
+body[data-view="sort"] .btn-tie {
+  background: rgba(226, 204, 158, 0.12);
+  border-color: rgba(226, 204, 158, 0.36);
+  color: var(--hsr-gold-bright);
+}
+
+body[data-view="sort"] .btn-tie:hover:not(:disabled) {
+  background: rgba(226, 204, 158, 0.2);
+  border-color: rgba(226, 204, 158, 0.52);
+}
+
+body[data-view="sort"] .sort-controls {
+  margin-top: 14px;
 }
 
 .bg-glow {
@@ -292,7 +425,7 @@ kbd {
   align-items: stretch;
 }
 
-.setup-grid > .panel {
+.setup-grid>.panel {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -448,44 +581,249 @@ kbd {
   text-decoration: line-through;
 }
 
-/* Sorting View */
+/* Sorting View: HSR 3-Window Loading Header + Dotted Progress Bar */
 .progress-panel {
   width: 100%;
   max-width: 702px;
-  margin: 0 auto 18px;
+  margin: 0 auto 14px;
+}
+
+.hsr-loading-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hsr-loading-windows {
+  position: relative;
+  width: 396px;
+  max-width: 100%;
+  height: 54px;
+}
+
+.hsr-window-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(12, 12, 15, 0.74);
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 7%,
+      #000 18%,
+      #000 30%,
+      transparent 30%,
+      transparent 35%,
+      #000 35%,
+      #000 65%,
+      transparent 65%,
+      transparent 70%,
+      #000 70%,
+      #000 82%,
+      rgba(0, 0, 0, 0.35) 93%,
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 7%,
+      #000 18%,
+      #000 30%,
+      transparent 30%,
+      transparent 35%,
+      #000 35%,
+      #000 65%,
+      transparent 65%,
+      transparent 70%,
+      #000 70%,
+      #000 82%,
+      rgba(0, 0, 0, 0.35) 93%,
+      transparent 100%);
+}
+
+.hsr-window-track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+  animation: hsr-scenery-scroll 28s linear infinite;
+}
+
+.hsr-window-track img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes hsr-scenery-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hsr-window-frames {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 7%,
+      #000 18%,
+      #000 82%,
+      rgba(0, 0, 0, 0.35) 93%,
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 7%,
+      #000 18%,
+      #000 82%,
+      rgba(0, 0, 0, 0.35) 93%,
+      transparent 100%);
+}
+
+.hsr-window-frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  border: 1px solid var(--hsr-gold-line);
+  border-radius: 1px;
+  box-shadow:
+    0 0 4px rgba(226, 204, 158, 0.18),
+    inset 0 0 8px rgba(0, 0, 0, 0.55);
+}
+
+/* Thin vertical pane mullions matching the Astral Express window proportions */
+.hsr-window-frame::before,
+.hsr-window-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to right,
+      rgba(235, 218, 178, 0.85) 0 1px,
+      rgba(92, 80, 56, 0.52) 1px 2px);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+.hsr-window-frame::before {
+  left: 18.5%;
+}
+
+.hsr-window-frame::after {
+  right: 18.5%;
+}
+
+.hsr-window-frame.is-left {
+  left: 0;
+}
+
+.hsr-window-frame.is-center {
+  left: 35%;
+}
+
+.hsr-window-frame.is-right {
+  left: 70%;
+}
+
+.hsr-window-divider {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: 1px;
+  margin: 8px auto 0;
+  background: linear-gradient(to right,
+      transparent 0%,
+      rgba(226, 204, 158, 0.32) 22%,
+      rgba(226, 204, 158, 0.45) 50%,
+      rgba(226, 204, 158, 0.32) 78%,
+      transparent 100%);
+}
+
+.hsr-window-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(226, 204, 158, 0.65);
+  background: var(--hsr-bg);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .progress-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 7px;
-  font-size: 0.81rem;
+  margin-bottom: 5px;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 .matchup-pill {
-  color: var(--accent);
+  color: var(--hsr-gold-bright);
+  letter-spacing: 0.02em;
 }
 
 .progress-percent {
-  color: var(--text-muted);
+  color: var(--hsr-gold);
 }
 
 .progress-track {
-  height: 9px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.14);
-  overflow: hidden;
-  border: 1px solid var(--border);
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hsr-gold-track);
+  overflow: visible;
 }
 
 .progress-fill {
+  position: relative;
   height: 100%;
   width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hsr-gold-dim), var(--hsr-gold-bright));
+  box-shadow: 0 0 8px rgba(232, 210, 162, 0.42);
   transition: width 0.22s ease;
+}
+
+body[data-view="sort"] .progress-track {
+  border-radius: 0;
+  background: radial-gradient(circle 1.1px at center,
+      rgba(226, 204, 158, 0.4) 0 1px,
+      transparent 1.15px) left center / 8px 3px repeat-x;
+}
+
+body[data-view="sort"] .progress-fill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6e0;
+  box-shadow:
+    0 0 6px rgba(255, 240, 200, 0.9),
+    0 0 12px rgba(216, 190, 137, 0.65);
+  transform: translateY(-50%);
+  transition: opacity 0.18s ease;
+}
+
+body[data-view="sort"] .progress-track[aria-valuenow="0"] .progress-fill {
+  box-shadow: none;
+}
+
+body[data-view="sort"] .progress-track[aria-valuenow="0"] .progress-fill::after {
+  opacity: 0;
 }
 
 .arena {
@@ -553,7 +891,7 @@ kbd {
   place-items: center;
 }
 
-.portrait-frame > img,
+.portrait-frame>img,
 .portrait-media img {
   max-width: 100%;
   max-height: 100%;
@@ -623,17 +961,18 @@ kbd {
 
 .eidolon-shard {
   filter:
-    drop-shadow(0 0 2px rgba(210, 235, 255, 0.9))
-    drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    drop-shadow(0 0 2px rgba(210, 235, 255, 0.9)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
   image-rendering: auto;
   transition: none;
 }
 
 @keyframes eidolon-float {
+
   0%,
   100% {
     transform: translate3d(0, 0, 0);
   }
+
   50% {
     transform: translate3d(0, -6px, 0);
   }
@@ -653,12 +992,6 @@ kbd {
   backface-visibility: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hsr-matchup-stage .eidolon-shard {
-    animation: none;
-  }
-}
-
 .hsr-matchup-stage .shard-e6 {
   top: -4%;
   left: -12%;
@@ -675,6 +1008,59 @@ kbd {
   bottom: -2%;
   left: -10%;
   animation-delay: -3.2s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hsr-matchup-stage .eidolon-shard {
+    pointer-events: auto;
+    cursor: none;
+  }
+
+  .hsr-matchup-stage .eidolon-shard:hover {
+    animation-play-state: paused;
+  }
+}
+
+.eidolon-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  pointer-events: none;
+  width: clamp(220px, 34vmin, 340px);
+  aspect-ratio: 1 / 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.eidolon-preview.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.eidolon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter:
+    drop-shadow(0 0 2px rgba(210, 235, 255, 0.9)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hsr-matchup-stage .eidolon-shard,
+  .hsr-window-track,
+  body[data-view="sort"] .bg-glow::after {
+    animation: none;
+  }
+
+  .eidolon-preview {
+    transition: none;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .podium-avatar .portrait-media,
@@ -963,7 +1349,9 @@ kbd {
   }
 }
 
-@media (max-width: 680px), (max-height: 620px) {
+@media (max-width: 680px),
+(max-height: 620px) {
+
   html:has(body[data-view="setup"]),
   html:has(body[data-view="sort"]),
   body[data-view="setup"],
@@ -980,7 +1368,7 @@ kbd {
     overflow: visible;
   }
 
-  .setup-grid > .panel {
+  .setup-grid>.panel {
     max-height: none;
   }
 
@@ -994,6 +1382,11 @@ kbd {
 }
 
 @media (max-width: 680px) {
+  .hsr-loading-windows {
+    max-width: 310px;
+    height: 44px;
+  }
+
   .arena {
     grid-template-columns: 1fr 1fr;
     gap: 9px;

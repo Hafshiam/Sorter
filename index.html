@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Character Bias Sorter</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
 
@@ -14,8 +16,8 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✦</span>
         <div>
-          <h1>Character Bias Sorter</h1>
-          <p class="subtitle">Pairwise Merge-Sort Ranking · Zero Dependencies</p>
+          <h1>Honkai Star Rail ‧ Character Bias Sorter</h1>
+          <p class="subtitle">Pairwise Merge-Sort Ranking</p>
         </div>
       </div>
     </header>
@@ -30,7 +32,8 @@
                 <span class="eyebrow" id="source-badge">STARRAIL.TXT</span>
                 <h2 id="roster-title">Ready to Sort</h2>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-reload" title="Re-read character list and images">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reload"
+                title="Re-read character list and images">
                 ↻ Reload
               </button>
             </div>
@@ -58,17 +61,13 @@
                 <span class="eyebrow">Filter Options</span>
                 <h2>Exclude SP</h2>
               </div>
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm toggle-btn"
-                id="btn-exclude-sp"
-                aria-pressed="false"
-              >
+              <button type="button" class="btn btn-ghost btn-sm toggle-btn" id="btn-exclude-sp" aria-pressed="false">
                 Off
               </button>
             </div>
             <p class="muted">
-              Hide alternate / SP versions of the same character (e.g. <code>•</code> forms, <code>(...)</code> paths, <code>The Herta</code>, <code>LV.999</code>) so each character appears only once.
+              Hide alternate / SP versions of the same character (e.g. <code>•</code> forms, <code>(...)</code> paths,
+              <code>The Herta</code>, <code>LV.999</code>) so each character appears only once.
             </p>
 
             <div class="sp-status-box" id="sp-status-box">
@@ -85,11 +84,33 @@
       <!-- SORTING VIEW -->
       <section id="sort-view" class="view" hidden>
         <div class="progress-panel">
+          <div class="hsr-loading-widget" aria-hidden="true">
+            <div class="hsr-loading-windows">
+              <div class="hsr-window-scene">
+                <div class="hsr-window-track">
+                  <img src="/images/StarRail/Loading/Loading_Background_Herta_Space_Station.webp" alt=""
+                    decoding="async" />
+                  <img src="/images/StarRail/Loading/Loading_Background_Herta_Space_Station.webp" alt=""
+                    decoding="async" />
+                </div>
+              </div>
+              <div class="hsr-window-frames">
+                <span class="hsr-window-frame is-left"></span>
+                <span class="hsr-window-frame is-center">
+                  <!-- Future Pom-Pom sprite/GIF slot -->
+                </span>
+                <span class="hsr-window-frame is-right"></span>
+              </div>
+            </div>
+            <div class="hsr-window-divider"></div>
+          </div>
+
           <div class="progress-meta">
             <span class="matchup-pill" id="matchup-counter">Matchup #1</span>
             <span class="progress-percent" id="progress-percent">0%</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+            id="progress-bar">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </div>
@@ -168,8 +189,13 @@
     </main>
   </div>
 
+  <div class="eidolon-preview" id="eidolon-preview" aria-hidden="true">
+    <img id="eidolon-preview-img" alt="" decoding="async" />
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
 </body>
+
 </html>

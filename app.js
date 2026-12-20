@@ -28,6 +28,7 @@
   };
 
   const preloadedUrls = new Set();
+  const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   // DOM references
   const views = {
@@ -72,6 +73,8 @@
     btnRestartResults: document.getElementById("btn-restart-results"),
     btnBackSetup: document.getElementById("btn-back-setup"),
 
+    eidolonPreview: document.getElementById("eidolon-preview"),
+    eidolonPreviewImg: document.getElementById("eidolon-preview-img"),
     toast: document.getElementById("toast"),
   };
 
@@ -88,6 +91,9 @@
 
   function showView(name) {
     document.body.dataset.view = name;
+    if (name !== "sort") {
+      hideEidolonPreview();
+    }
     for (const [key, section] of Object.entries(views)) {
       section.hidden = key !== name;
     }
@@ -328,12 +334,12 @@
       nextPassRuns: s.nextPassRuns.map((run) => run.map((g) => g.slice())),
       activeMerge: s.activeMerge
         ? {
-            left: s.activeMerge.left.map((g) => g.slice()),
-            right: s.activeMerge.right.map((g) => g.slice()),
-            leftIdx: s.activeMerge.leftIdx,
-            rightIdx: s.activeMerge.rightIdx,
-            merged: s.activeMerge.merged.map((g) => g.slice()),
-          }
+          left: s.activeMerge.left.map((g) => g.slice()),
+          right: s.activeMerge.right.map((g) => g.slice()),
+          leftIdx: s.activeMerge.leftIdx,
+          rightIdx: s.activeMerge.rightIdx,
+          merged: s.activeMerge.merged.map((g) => g.slice()),
+        }
         : null,
       matchupsDone: s.matchupsDone,
       workDone: s.workDone,
@@ -518,6 +524,47 @@
     }
   }
 
+  function showEidolonPreview(shardImg) {
+    if (!supportsHover.matches || !els.eidolonPreview || !els.eidolonPreviewImg) {
+      return;
+    }
+    const src = shardImg.currentSrc || shardImg.src;
+    if (!src || !shardImg.complete || shardImg.naturalWidth === 0) {
+      return;
+    }
+
+    els.eidolonPreviewImg.src = src;
+
+    const rect = shardImg.getBoundingClientRect();
+    const previewSize = Math.min(
+      Math.max(Math.min(window.innerWidth, window.innerHeight) * 0.34, 220),
+      340
+    );
+    const half = previewSize / 2;
+    const margin = 12;
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const left =
+      window.innerWidth < previewSize + margin * 2
+        ? window.innerWidth / 2
+        : Math.min(Math.max(centerX, half + margin), window.innerWidth - half - margin);
+    const top =
+      window.innerHeight < previewSize + margin * 2
+        ? window.innerHeight / 2
+        : Math.min(Math.max(centerY, half + margin), window.innerHeight - half - margin);
+
+    els.eidolonPreview.style.left = `${left}px`;
+    els.eidolonPreview.style.top = `${top}px`;
+    els.eidolonPreview.classList.add("is-visible");
+  }
+
+  function hideEidolonPreview() {
+    if (!els.eidolonPreview) return;
+    els.eidolonPreview.classList.remove("is-visible");
+  }
+
   function createStarRailMatchupStage(character) {
     const stage = document.createElement("div");
     stage.className = "hsr-matchup-stage";
@@ -548,10 +595,20 @@
     for (const key of ["e6", "e3", "e4"]) {
       const shardUrl = eidolons[key];
       if (!shardUrl) continue;
-      const shardImg = createFallbackImg(shardUrl, (el) => el.remove());
+      const shardImg = createFallbackImg(shardUrl, (el) => {
+        hideEidolonPreview();
+        el.remove();
+      });
       shardImg.className = `eidolon-shard shard-${key}`;
       shardImg.alt = "";
       shardImg.setAttribute("aria-hidden", "true");
+      shardImg.addEventListener("mouseenter", () => showEidolonPreview(shardImg));
+      shardImg.addEventListener("mouseleave", hideEidolonPreview);
+      shardImg.addEventListener("click", (e) => {
+        if (!supportsHover.matches) return;
+        e.preventDefault();
+        e.stopPropagation();
+      });
       stage.appendChild(shardImg);
     }
 
@@ -575,6 +632,7 @@
   }
 
   function renderMatchup() {
+    hideEidolonPreview();
     const s = state.sort;
     if (!s || !s.activeMerge) return;
 
@@ -729,6 +787,9 @@
   els.btnCopy.addEventListener("click", copyTextRanking);
   els.btnRestartResults.addEventListener("click", startSorting);
   els.btnBackSetup.addEventListener("click", () => showView("setup"));
+
+  window.addEventListener("blur", hideEidolonPreview);
+  window.addEventListener("resize", hideEidolonPreview);
 
   document.addEventListener("keydown", (e) => {
     if (views.sort.hidden) return;
