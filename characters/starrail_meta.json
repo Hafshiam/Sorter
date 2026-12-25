@@ -90,8 +90,6 @@
     "rarity": 5
   },
   "Caelus": {
-    "path": "Destruction",
-    "type": "Physical",
     "rarity": 5
   },
   "Cerydra": {
@@ -159,6 +157,11 @@
     "type": "Fire",
     "rarity": 5
   },
+  "Firefly • Afterflare": {
+    "path": "Finality",
+    "type": "Fire",
+    "rarity": 5
+  },
   "Fu Xuan": {
     "path": "Preservation",
     "type": "Quantum",
@@ -198,6 +201,11 @@
     "path": "Erudition",
     "type": "Ice",
     "rarity": 4
+  },
+  "Hearthlorn": {
+    "path": "Harmony",
+    "type": "Physical",
+    "rarity": 5
   },
   "Himeko": {
     "path": "Erudition",
@@ -395,8 +403,6 @@
     "rarity": 5
   },
   "Stelle": {
-    "path": "Destruction",
-    "type": "Physical",
     "rarity": 5
   },
   "Sunday": {
